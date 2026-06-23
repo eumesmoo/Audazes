@@ -1,0 +1,101 @@
+<!-- Utilizando Design System via Tailwind CSS (Utilitárias) focando no Mobile-First -->
+<main class="min-h-screen bg-[#F7FAFC] pb-10 font-sans">
+  
+  <!-- 1. Banner Superior Amarelo IT-16/2023 -->
+  <div class="sticky top-0 z-50 bg-[#ECC94B] text-[#1A365D] p-4 shadow-md text-sm font-semibold text-justify">
+    <p class="flex items-start gap-2">
+      <svg class="w-5 h-5 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+      <span><strong>Aviso Legal CBMRO IT-16:</strong> Obrigatório o uso de uniforme com camiseta amarela (inscrição nas costas), porte de apito e dedicação exclusiva ao salvamento aquático no posto de serviço.</span>
+    </p>
+  </div>
+
+  <div class="p-4 max-w-md mx-auto space-y-6">
+
+    <!-- 2. Bloco Central de Resposta do Pool -->
+    <section class="bg-white rounded-xl shadow-sm p-5 border border-gray-100">
+      <h2 class="text-xl font-bold text-[#1A365D] mb-4">Disponibilidade Semanal</h2>
+
+      <!-- @if e @else nativos do Angular 17+ Control Flow -->
+      @if (isPoolOpen() && !poolSubmitted()) {
+        <p class="text-sm text-gray-600 mb-4">Selecione os dias que você estará disponível para a escala deste final de semana:</p>
+        
+        <div class="space-y-3 mb-6">
+          <label class="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border border-gray-200 cursor-pointer active:bg-gray-100 transition-colors">
+            <input type="checkbox" [ngModel]="selectedSabado()" (ngModelChange)="selectedSabado.set($event)" class="w-6 h-6 text-[#1A365D] rounded focus:ring-[#1A365D]">
+            <span class="text-gray-800 font-medium text-lg">Sábado</span>
+          </label>
+
+          <label class="flex items-center space-x-3 p-4 bg-gray-50 rounded-lg border border-gray-200 cursor-pointer active:bg-gray-100 transition-colors">
+            <input type="checkbox" [ngModel]="selectedDomingo()" (ngModelChange)="selectedDomingo.set($event)" class="w-6 h-6 text-[#1A365D] rounded focus:ring-[#1A365D]">
+            <span class="text-gray-800 font-medium text-lg">Domingo</span>
+          </label>
+        </div>
+
+        <button 
+          (click)="submitPool()" 
+          [disabled]="isSubmitting() || (!selectedSabado() && !selectedDomingo())"
+          class="w-full bg-[#1A365D] text-white py-4 rounded-xl font-bold text-lg shadow-sm hover:bg-opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-all">
+          {{ isSubmitting() ? 'Aguarde, processando...' : 'Confirmar Disponibilidade' }}
+        </button>
+      } @else if (poolSubmitted()) {
+        <div class="text-center p-6 bg-green-50 rounded-xl text-green-700 border border-green-100">
+          <svg class="w-16 h-16 mx-auto mb-3 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <p class="font-bold text-lg">Disponibilidade Registrada!</p>
+          <p class="text-sm mt-2 text-green-600">Aguarde o sorteio e o processamento de concorrência das escalas.</p>
+        </div>
+      } @else {
+        <div class="text-center p-6 bg-gray-50 rounded-xl text-gray-600 border border-gray-100">
+          <svg class="w-12 h-12 mx-auto mb-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <p class="font-bold">O Pool não está aberto</p>
+          <p class="text-sm mt-1">A declaração de disponibilidade ocorre apenas nas Segundas-feiras.</p>
+        </div>
+      }
+    </section>
+
+    <!-- 3. Card de Plantão Confirmado (Renderiza apenas se plantaoConfirmado não for nulo) -->
+    @if (plantaoConfirmado()) {
+      <section class="bg-white rounded-xl shadow-md border-l-4 border-green-500 overflow-hidden relative">
+        <div class="p-5">
+          <div class="flex justify-between items-start mb-4">
+            <h2 class="text-xl font-black text-[#1A365D]">Meu Próximo Plantão</h2>
+            <span class="bg-green-100 text-green-800 text-xs font-black px-3 py-1.5 rounded-full uppercase tracking-wider">ESCALADO</span>
+          </div>
+
+          <div class="space-y-3 text-sm text-gray-700 mb-6 bg-gray-50 p-4 rounded-lg">
+            <p class="flex items-center gap-2"><strong class="text-gray-900 w-16">Local:</strong> {{ plantaoConfirmado().clube }}</p>
+            <p class="flex items-center gap-2"><strong class="text-gray-900 w-16">Data:</strong> {{ plantaoConfirmado().data }}</p>
+            <p class="flex items-center gap-2"><strong class="text-gray-900 w-16">Horário:</strong> {{ plantaoConfirmado().horario }}</p>
+          </div>
+
+          <button 
+            (click)="abrirGoogleMaps(plantaoConfirmado().endereco)"
+            class="w-full flex justify-center items-center gap-2 bg-[#ECC94B] text-[#1A365D] py-3.5 rounded-xl font-black text-[15px] active:scale-[0.98] transition-transform shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+            Abrir Rota no GPS
+          </button>
+        </div>
+      </section>
+    }
+
+    <!-- 4. Seção Inferior: Módulos Teóricos e Protocolos (IT-16) -->
+    <section>
+      <h3 class="text-lg font-black text-[#1A365D] mb-4 ml-1">Revisão Rápida (IT-16)</h3>
+      
+      <!-- Novo Control Flow @for do Angular -->
+      <div class="space-y-3">
+        @for (modulo of modulosTeoricos; track modulo.titulo) {
+          <a [href]="modulo.link" class="block bg-white p-4 rounded-xl shadow-sm border border-gray-100 hover:border-[#1A365D] transition-colors active:bg-gray-50">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="font-bold text-[#1A365D] text-[15px]">{{ modulo.titulo }}</h4>
+                <p class="text-[13px] text-gray-600 mt-1.5 leading-snug">{{ modulo.desc }}</p>
+              </div>
+              <svg class="w-5 h-5 text-gray-400 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+
+  </div>
+</main>

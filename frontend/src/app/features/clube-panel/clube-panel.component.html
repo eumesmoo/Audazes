@@ -1,0 +1,152 @@
+<div class="min-h-screen bg-gradient-to-br from-[#0A1A31] to-[#040D1A] p-6 text-white pb-24">
+  <div class="max-w-7xl mx-auto space-y-8">
+    
+    <!-- Cabeçalho -->
+    <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <a href="/" class="text-blue-200/50 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-colors mb-3 w-fit">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+          Voltar para a Página Inicial
+        </a>
+        <h1 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white to-blue-300 mb-2">Painel do Clube</h1>
+        <p class="text-blue-200/70 text-lg">Área do Contratante: <span class="text-[#ECC94B] font-bold">{{ authService.currentUserName() }}</span></p>
+      </div>
+      <button (click)="authService.logout()" class="w-fit bg-red-500/10 hover:bg-red-500/20 text-red-300 hover:text-red-200 px-4 py-2 rounded-lg font-bold text-sm transition-colors border border-red-500/20 hover:border-red-500/40 flex items-center gap-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+        Sair do Sistema
+      </button>
+    </header>
+
+    @if (successMessage()) {
+      <div class="bg-green-500/10 border border-green-500/30 text-green-200 px-6 py-4 rounded-2xl flex items-center gap-4">
+        <div class="w-10 h-10 bg-green-500/20 rounded-full flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <span class="font-medium">{{ successMessage() }}</span>
+      </div>
+    }
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      
+      <!-- Formulário de Solicitação -->
+      <section class="lg:col-span-1 bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl p-8 shadow-2xl h-fit sticky top-24">
+        <h2 class="text-2xl font-bold mb-6 flex items-center gap-3">
+          <div class="w-8 h-8 bg-[#ECC94B]/20 text-[#ECC94B] rounded-lg flex items-center justify-center">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          </div>
+          Nova Solicitação
+        </h2>
+        
+        <form (ngSubmit)="solicitar()" class="space-y-5">
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-widest text-blue-200/80 ml-1">Data da Escala</label>
+            <input type="date" [ngModel]="novaData()" (ngModelChange)="novaData.set($event)" name="data" required
+              class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#ECC94B] transition-all">
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-2">
+              <label class="text-xs font-bold uppercase tracking-widest text-blue-200/80 ml-1">Início</label>
+              <input type="time" [ngModel]="novoInicio()" (ngModelChange)="novoInicio.set($event)" name="inicio" required
+                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#ECC94B] transition-all">
+            </div>
+            <div class="space-y-2">
+              <label class="text-xs font-bold uppercase tracking-widest text-blue-200/80 ml-1">Término</label>
+              <input type="time" [ngModel]="novoTermino()" (ngModelChange)="novoTermino.set($event)" name="termino" required
+                class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#ECC94B] transition-all">
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="text-xs font-bold uppercase tracking-widest text-blue-200/80 ml-1">Tipo de Contrato</label>
+            <select [ngModel]="novoTipo()" (ngModelChange)="novoTipo.set($event)" name="tipo"
+              class="w-full bg-black/20 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#ECC94B] transition-all appearance-none">
+              <option value="AVULSO" class="bg-[#1A365D]">Diária Avulsa</option>
+              <option value="RECORRENTE" class="bg-[#1A365D]">Fixo/Recorrente</option>
+            </select>
+          </div>
+
+          <button type="submit" [disabled]="!novaData() || isLoading()"
+            class="w-full mt-4 bg-gradient-to-r from-[#ECC94B] to-[#F6E05E] text-[#1A365D] font-black py-4 rounded-xl shadow-lg hover:brightness-110 transition-all disabled:opacity-50 flex justify-center items-center gap-2">
+            @if (isLoading()) {
+              <div class="w-5 h-5 border-2 border-[#1A365D]/30 border-t-[#1A365D] rounded-full animate-spin"></div>
+              Enviando...
+            } @else {
+              Solicitar Guarda-Vidas
+            }
+          </button>
+        </form>
+      </section>
+
+      <!-- Lista de Pedidos -->
+      <section class="lg:col-span-2">
+        <div class="bg-white/5 backdrop-blur-xl border border-white/10 rounded-3xl overflow-hidden shadow-2xl">
+          <div class="p-6 border-b border-white/10 bg-white/[0.02]">
+            <h2 class="text-xl font-bold flex items-center gap-3">
+              <svg class="w-5 h-5 text-blue-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 002-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+              Minhas Requisições
+            </h2>
+          </div>
+          
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-black/20 text-blue-200/70 text-xs uppercase tracking-wider">
+                  <th class="p-4 font-bold">Data & Hora</th>
+                  <th class="p-4 font-bold">Tipo</th>
+                  <th class="p-4 font-bold">Status</th>
+                  <th class="p-4 font-bold">Profissional Alocado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-white/5">
+                @for (escala of escalaService.minhasEscalas(); track escala.id) {
+                  <tr class="hover:bg-white/[0.02] transition-colors group">
+                    <td class="p-4">
+                      <div class="font-bold text-white">{{ escala.data | date:'dd/MM/yyyy' }}</div>
+                      <div class="text-sm text-blue-200/60 flex items-center gap-1 mt-1">
+                        <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        {{ escala.horario }}
+                      </div>
+                    </td>
+                    <td class="p-4">
+                      <span class="bg-blue-500/20 text-blue-200 border border-blue-500/30 px-3 py-1 rounded-lg text-xs font-bold">{{ escala.tipo }}</span>
+                    </td>
+                    <td class="p-4">
+                      <span class="px-3 py-1 rounded-lg text-xs font-bold border flex items-center w-fit gap-2" [ngClass]="getStatusClass(escala.status)">
+                        @if (escala.status === 'BUSCANDO_POOL') {
+                          <div class="w-2 h-2 rounded-full bg-yellow-400 animate-pulse"></div> Aguardando Sorteio
+                        } @else if (escala.status === 'ESCALADO') {
+                          <div class="w-2 h-2 rounded-full bg-green-400"></div> Confirmado
+                        } @else {
+                          {{ escala.status }}
+                        }
+                      </span>
+                    </td>
+                    <td class="p-4">
+                      @if (escala.gvNome) {
+                        <div class="font-bold text-[#ECC94B]">{{ escala.gvNome }}</div>
+                        <div class="text-sm text-blue-200/60 mt-1">{{ escala.gvTelefone }}</div>
+                      } @else {
+                        <div class="text-blue-200/40 italic flex items-center gap-2">
+                          Não definido ainda
+                        </div>
+                      }
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr>
+                    <td colspan="4" class="p-12 text-center text-blue-200/50">
+                      <svg class="w-12 h-12 mx-auto mb-3 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+                      Nenhuma solicitação de escala encontrada.
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>

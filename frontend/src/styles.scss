@@ -1,0 +1,36 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@700;800;900&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 
+ * FUNDAÇÕES VISUAIS DO SISTEMA AUDAZES 
+ * UI/UX Component-Driven Global Variables
+ */
+
+:root {
+  /* Cores Principais - Sobriedade B2B */
+  --color-nautical-blue: #1A365D; // Fundo principal e textos em destaque
+  --color-audazes-yellow: #FFD400; // CTA Principal (Conversão/Ação)
+  --color-audazes-red: #E31E24; // Minimalista: Status, alertas, hover sutil
+
+  /* Tons Neutros */
+  --color-text-main: #334155; // slate-700 - Alta legibilidade
+  --color-text-muted: #64748B; // slate-500
+  --color-bg-light: #F8FAFC; // slate-50 - Fundo principal limpo
+  --color-border-subtle: #E2E8F0; // slate-200
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  color: var(--color-text-main);
+  background-color: var(--color-bg-light);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Utilitários Extras para consistência */
+.font-heading {
+  font-family: 'Montserrat', sans-serif;
+}

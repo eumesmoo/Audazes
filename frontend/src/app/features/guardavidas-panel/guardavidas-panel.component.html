@@ -1,0 +1,249 @@
+<div class="min-h-screen bg-[#F8FAFC] pb-12 font-sans selection:bg-[#1A365D] selection:text-white">
+  
+  <!-- Navbar Simples -->
+  <div class="bg-white border-b border-gray-100 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-3 hover:opacity-80 transition-opacity">
+        <div class="w-10 h-10 bg-gradient-to-br from-[#1A365D] to-blue-900 rounded-lg flex items-center justify-center">
+          <svg class="w-6 h-6 text-[#ECC94B]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+        </div>
+        <span class="font-bold text-gray-900">Audazes</span>
+      </a>
+      <div class="flex items-center gap-4">
+        <span class="text-sm font-bold bg-blue-50 text-blue-700 px-3 py-1 rounded-full border border-blue-100 hidden sm:block">Bombeiro Civil</span>
+        <button (click)="auth.logout()" class="text-gray-500 hover:text-red-600 font-bold text-sm transition-colors">Sair</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header Interno -->
+  <header class="bg-white border-b border-gray-200 pt-8 pb-6 shadow-sm mb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl md:text-4xl font-black text-[#1A365D] tracking-tight">Centro Operacional do GV</h1>
+        <p class="text-gray-500 mt-1 font-medium">Escalas, Check-in e Academia.</p>
+      </div>
+      
+      <!-- Seletor de Abas -->
+      <div class="flex bg-white p-1 rounded-xl shadow-sm border border-gray-100">
+        <button (click)="setAba('ESCALAS')"
+          [ngClass]="abaAtiva() === 'ESCALAS' ? 'bg-[#1A365D] text-white shadow-md' : 'text-gray-500 hover:bg-gray-50'"
+          class="px-6 py-2.5 rounded-lg text-sm font-bold transition-all">
+          Operacional
+        </button>
+        <button (click)="setAba('ACADEMIA')"
+          [ngClass]="abaAtiva() === 'ACADEMIA' ? 'bg-[#ECC94B] text-[#1A365D] shadow-md' : 'text-gray-500 hover:bg-gray-50'"
+          class="px-6 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+          Academia CBMRO
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- ============================================== -->
+    <!-- ABA OPERACIONAL (ESCALAS) -->
+    <!-- ============================================== -->
+    @if (abaAtiva() === 'ESCALAS') {
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 animate-fade-in">
+        
+        <!-- Coluna Principal -->
+        <div class="lg:col-span-8 space-y-8">
+          
+          <!-- Pool de Disponibilidade -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] relative overflow-hidden">
+            <div class="flex items-center gap-3 mb-6 relative z-10">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+              </div>
+              <h2 class="text-xl font-bold text-gray-900">Sua Disponibilidade (Fim de Semana)</h2>
+            </div>
+
+            @if (poolSubmitted()) {
+              <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-6 relative overflow-hidden group">
+                <div class="absolute right-0 top-0 w-24 h-24 bg-emerald-100 rounded-bl-full -mr-4 -mt-4 opacity-50"></div>
+                <div class="flex items-start gap-4 relative z-10">
+                  <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0 mt-0.5 shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                  </div>
+                  <div>
+                    <h3 class="text-emerald-800 font-bold text-lg">Disponibilidade Registrada!</h3>
+                    <p class="text-emerald-600/80 mt-1">Você está na fila do algoritmo do CBMRO. Aguarde ser acionado.</p>
+                  </div>
+                </div>
+              </div>
+            } @else {
+              <div class="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+                <p class="text-gray-600 mb-6 leading-relaxed">
+                  Informe os dias em que você está de folga do Corpo de Bombeiros e deseja assumir plantões civis remunerados neste final de semana.
+                </p>
+                <form [formGroup]="poolForm" (ngSubmit)="submitPool()" class="space-y-4">
+                  <label class="flex items-center p-4 border border-gray-200 rounded-xl cursor-pointer hover:bg-white transition-colors has-[:checked]:bg-blue-50 has-[:checked]:border-blue-200 has-[:checked]:shadow-sm">
+                    <input type="checkbox" formControlName="sabado" (change)="selectedSabado.set($any($event.target).checked)" class="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                    <span class="ml-4 font-bold text-gray-700">Sábado</span>
+                  </label>
+                  
+                  <label class="flex items-center p-4 border border-gray-200 rounded-xl cursor-pointer hover:bg-white transition-colors has-[:checked]:bg-blue-50 has-[:checked]:border-blue-200 has-[:checked]:shadow-sm">
+                    <input type="checkbox" formControlName="domingo" (change)="selectedDomingo.set($any($event.target).checked)" class="w-5 h-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500">
+                    <span class="ml-4 font-bold text-gray-700">Domingo</span>
+                  </label>
+
+                  <button type="submit" [disabled]="isSubmitting() || (!selectedSabado() && !selectedDomingo())"
+                    class="w-full mt-6 bg-[#1A365D] hover:bg-blue-900 disabled:opacity-50 disabled:hover:bg-[#1A365D] text-white font-bold py-4 rounded-xl shadow-lg shadow-blue-900/20 transition-all flex items-center justify-center gap-2">
+                    @if (isSubmitting()) {
+                      <div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    }
+                    Enviar Disponibilidade ao Comando
+                  </button>
+                </form>
+              </div>
+            }
+          </div>
+
+          <!-- Próxima Missão -->
+          <div class="bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] relative overflow-hidden">
+            <h2 class="text-xl font-bold text-gray-900 mb-6 flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+              </div>
+              Suas Próximas Missões
+            </h2>
+
+            @if (minhasEscalas().length === 0) {
+              <div class="text-center py-10 bg-gray-50 rounded-2xl border border-gray-100 border-dashed">
+                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <svg class="w-8 h-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4"></path></svg>
+                </div>
+                <h3 class="text-gray-500 font-bold mb-1">Nenhuma missão no momento</h3>
+                <p class="text-gray-400 text-sm">O algoritmo ainda não te alocou em nenhuma vaga.</p>
+              </div>
+            } @else {
+              <div class="space-y-4">
+                @for (escala of minhasEscalas(); track escala.id) {
+                  <div class="bg-gray-50 rounded-2xl p-5 border border-gray-200 flex flex-col md:flex-row md:items-center justify-between gap-6 hover:border-gray-300 transition-colors">
+                    
+                    <div class="flex-1">
+                      <div class="flex items-center gap-3 mb-2">
+                        <span class="bg-[#1A365D] text-white text-xs font-bold px-2 py-1 rounded">{{ escala.data }}</span>
+                        <span class="text-gray-600 font-medium text-sm">{{ escala.horario }}</span>
+                      </div>
+                      <h3 class="font-black text-xl text-gray-900">{{ escala.clube }}</h3>
+                      <button (click)="abrirGoogleMaps(escala.endereco)" class="text-blue-600 hover:text-blue-800 text-sm font-medium mt-1 flex items-center gap-1">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                        Abrir Rota no Mapa
+                      </button>
+                    </div>
+
+                    <div class="flex flex-col gap-3 min-w-[200px]">
+                      @if (escala.status === 'ESCALADO') {
+                        <button (click)="fazerCheckIn(escala.id)" [disabled]="isAcaoLoading() === escala.id"
+                          class="w-full bg-[#ECC94B] hover:bg-[#F6E05E] text-[#1A365D] font-black py-4 rounded-xl shadow-lg transition-all active:scale-95 flex items-center justify-center gap-2">
+                          @if (isAcaoLoading() === escala.id) {
+                            <div class="w-5 h-5 border-2 border-[#1A365D]/30 border-t-[#1A365D] rounded-full animate-spin"></div>
+                          } @else {
+                            Cheguei no Local
+                          }
+                        </button>
+                        <button (click)="cancelarEscala(escala.id)" [disabled]="isAcaoLoading() === escala.id"
+                          class="w-full bg-red-50 hover:bg-red-100 text-red-600 font-bold py-3 rounded-xl transition-all active:scale-95 text-sm border border-red-200">
+                          Devolver Vaga (Imprevisto)
+                        </button>
+                      } @else if (escala.status === 'EM_ANDAMENTO') {
+                        <button (click)="fazerCheckOut(escala.id)" [disabled]="isAcaoLoading() === escala.id"
+                          class="w-full bg-red-500 hover:bg-red-600 text-white font-black py-4 rounded-xl shadow-lg shadow-red-500/20 transition-all active:scale-95 flex items-center justify-center gap-2 animate-pulse">
+                          @if (isAcaoLoading() === escala.id) {
+                            <div class="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
+                          } @else {
+                            Finalizar Plantão
+                          }
+                        </button>
+                      } @else if (escala.status === 'CONCLUIDO') {
+                        <div class="w-full bg-gray-100 text-gray-500 font-bold py-4 rounded-xl flex items-center justify-center gap-2">
+                          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                          Plantão Finalizado
+                        </div>
+                      }
+                    </div>
+
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <!-- Sidebar Administrativa -->
+        <div class="lg:col-span-4 space-y-8">
+          <div class="bg-[#1A365D] rounded-3xl p-6 text-white shadow-xl shadow-blue-900/20 relative overflow-hidden">
+            <div class="absolute right-0 top-0 w-32 h-32 bg-white/5 rounded-full -mr-16 -mt-16 blur-2xl"></div>
+            <h3 class="font-black text-xl mb-4 relative z-10 flex items-center gap-2">
+              <svg class="w-5 h-5 text-[#ECC94B]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+              Diretrizes de Check-in
+            </h3>
+            <ul class="space-y-4 text-blue-100 text-sm relative z-10">
+              <li class="flex items-start gap-3">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#ECC94B] mt-1.5 shrink-0"></div>
+                <span>Chegue ao local com <strong>15 minutos de antecedência</strong>.</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#ECC94B] mt-1.5 shrink-0"></div>
+                <span>O check-in só é liberado em um raio de 500m do clube (Geolocalização).</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <div class="w-1.5 h-1.5 rounded-full bg-[#ECC94B] mt-1.5 shrink-0"></div>
+                <span>Esteja com o uniforme padrão (Sunga preta, camiseta amarela, apito).</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    }
+
+    <!-- ============================================== -->
+    <!-- ABA ACADEMIA (MATERIAIS) -->
+    <!-- ============================================== -->
+    @if (abaAtiva() === 'ACADEMIA') {
+      <div class="animate-fade-in">
+        
+        <div class="mb-8">
+          <h2 class="text-2xl font-black text-[#1A365D]">Biblioteca do Salvamento Aquático</h2>
+          <p class="text-gray-500 mt-1">Materiais e protocolos essenciais para manutenção técnica.</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          @for (mat of materiais(); track mat.id) {
+            <div class="bg-white rounded-2xl p-6 border border-gray-100 shadow-[0_4px_20px_rgb(0,0,0,0.03)] hover:-translate-y-1 transition-all group flex flex-col h-full">
+              
+              <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                @if (mat.tipo === 'VIDEO') {
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                } @else {
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                }
+              </div>
+              
+              <h3 class="font-bold text-lg text-gray-900 mb-2">{{ mat.titulo }}</h3>
+              <p class="text-sm text-gray-500 flex-1">{{ mat.descricao }}</p>
+              
+              <button (click)="abrirMaterial(mat.url)" class="mt-6 w-full bg-gray-50 hover:bg-[#1A365D] hover:text-white text-[#1A365D] font-bold py-2.5 rounded-xl transition-colors border border-gray-100 group-hover:border-transparent">
+                Acessar Material
+              </button>
+            </div>
+          }
+          
+          @if (materiais().length === 0) {
+            <div class="col-span-full py-20 text-center bg-white rounded-3xl border border-gray-100 border-dashed">
+              <svg class="w-12 h-12 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+              <h3 class="text-lg font-bold text-gray-900">Nenhum material publicado</h3>
+              <p class="text-gray-500 mt-1">O Comando Geral ainda não adicionou manuais ou protocolos.</p>
+            </div>
+          }
+        </div>
+      </div>
+    }
+
+  </div>
+</div>

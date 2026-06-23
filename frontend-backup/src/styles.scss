@@ -1,0 +1,32 @@
+/* 
+ * FUNDAÇÕES VISUAIS DO SISTEMA AUDAZES 
+ * Foco em alta legibilidade e Cores Institucionais
+ */
+
+// 1. Variáveis de Cor Sóbrias/Institucionais
+:root {
+  --color-primary-navy: #1A365D;     /* Azul Escuro Náutico - Backgrounds e Cabeçalhos */
+  --color-accent-yellow: #ECC94B;    /* Amarelo Ouro - Botões de Chamada (Destaque) */
+  --color-alert-red: #E53E3E;        /* Vermelho Alerta - Situações de Urgência/Erros */
+  
+  --color-text-main: #2D3748;        /* Cinza Escuro - Alta legibilidade para leitura */
+  --color-bg-light: #F7FAFC;         /* Fundo Gelo - Contraste suave e limpo */
+}
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: var(--color-text-main);
+  background-color: var(--color-bg-light);
+  margin: 0;
+  padding: 0;
+}
+
+// 2. Utilitários Globais
+.text-primary { color: var(--color-primary-navy); }
+.bg-primary { background-color: var(--color-primary-navy); color: white; }
+
+.text-accent { color: var(--color-accent-yellow); }
+.bg-accent { background-color: var(--color-accent-yellow); color: var(--color-primary-navy); font-weight: bold; }
+
+.text-alert { color: var(--color-alert-red); }
+.bg-alert { background-color: var(--color-alert-red); color: white; }

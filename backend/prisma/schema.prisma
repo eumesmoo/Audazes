@@ -1,0 +1,173 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -----------------------------------------------------------------------------
+// ENUMS
+// -----------------------------------------------------------------------------
+
+enum Role {
+  ADMIN
+  CLUBE
+  GUARDA_VIDAS
+}
+
+enum TipoEscala {
+  AVULSO
+  RECORRENTE
+}
+
+enum StatusEscala {
+  BUSCANDO_POOL
+  ESCALADO
+  EM_ANDAMENTO
+  CONCLUIDO
+  RESERVA
+  RECUSADO
+  CANCELADO
+}
+
+enum DiaSemana {
+  SEGUNDA
+  TERCA
+  QUARTA
+  QUINTA
+  SEXTA
+  SABADO
+  DOMINGO
+}
+
+// -----------------------------------------------------------------------------
+// MODELS
+// -----------------------------------------------------------------------------
+
+model User {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String   @unique
+  senha     String   // Deve armazenar o hash da senha
+  nome      String
+  telefone  String   // WhatsApp
+  role      Role
+  
+  // Relacionamentos 1:1
+  clubeProfile       ClubeProfile?
+  guardaVidasProfile GuardaVidasProfile?
+
+  // Timestamps e Soft Delete
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Preenchido caso o usuário seja removido (Soft Delete)
+
+  @@index([email])
+}
+
+model ClubeProfile {
+  id                 String   @id @default(uuid()) @db.Uuid
+  userId             String   @unique @db.Uuid
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  nomeFantasia       String
+  cnpj               String   @unique
+  endereco           String
+  contratoRecorrente Boolean  @default(false)
+  statusAprovacao    Boolean  @default(false)
+
+  // Relacionamento N:M - Lista de Favoritos
+  favoritos GuardaVidasProfile[] @relation("ClubeFavoritos")
+  
+  // Relacionamento 1:N
+  escalas   Escala[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft Delete
+}
+
+model GuardaVidasProfile {
+  id                     String   @id @default(uuid()) @db.Uuid
+  userId                 String   @unique @db.Uuid
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  numeroCertificado      String   @unique
+  dataEmissaoCertificado DateTime @db.Date
+  statusAprovacao        Boolean  @default(false)
+
+  // Relacionamento N:M inverso - Clubes que favoritaram este Guarda-Vidas
+  clubesFavoritaram ClubeProfile[] @relation("ClubeFavoritos")
+
+  // Relacionamento 1:N
+  escalas              Escala[]
+  poolsDisponibilidade PoolDisponibilidadeSemanal[]
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft Delete
+}
+
+model Escala {
+  id                String   @id @default(uuid()) @db.Uuid
+  clubeId           String   @db.Uuid
+  clube             ClubeProfile @relation(fields: [clubeId], references: [id])
+  
+  // Opcional para vagas em aberto
+  guardaVidasId     String?  @db.Uuid
+  guardaVidas       GuardaVidasProfile? @relation(fields: [guardaVidasId], references: [id])
+  
+  data              DateTime @db.Date
+  horarioInicio     DateTime @db.Time // Apenas hora (opcionalmente pode ser armazenado como DateTime completo)
+  horarioTermino    DateTime @db.Time
+  tipo              TipoEscala
+  status            StatusEscala @default(BUSCANDO_POOL)
+  checkInConfirmado Boolean @default(false)
+  checkInAt         DateTime?
+  checkOutAt        DateTime?
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime? // Soft Delete
+
+  // Índices para otimização de buscas frequentes
+  @@index([data])
+  @@index([clubeId])
+  @@index([guardaVidasId])
+  @@index([status])
+  @@index([data, status]) // Índice composto útil para filtrar vagas abertas num dia
+}
+
+model PoolDisponibilidadeSemanal {
+  id              String   @id @default(uuid()) @db.Uuid
+  guardaVidasId   String   @db.Uuid
+  guardaVidas     GuardaVidasProfile @relation(fields: [guardaVidasId], references: [id], onDelete: Cascade)
+  
+  dataResposta    DateTime @default(now())
+  // O PostgreSQL suporta arrays nativos (que o Prisma mapeia para arrays de Enums ou primitivos)
+  diasDisponiveis DiaSemana[] 
+  
+  // Autoincrement garante um critério de desempate perfeito para ordem de chegada
+  ordemChegada    Int      @default(autoincrement()) 
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Índices para ordenação e filtro rápido
+  @@index([dataResposta])
+  @@index([ordemChegada])
+  @@index([guardaVidasId])
+}
+
+model MaterialDidatico {
+  id          String   @id @default(uuid()) @db.Uuid
+  titulo      String
+  descricao   String
+  tipo        String   // 'VIDEO', 'PDF', 'MANUAL'
+  url         String
+  createdAt   DateTime @default(now())
+}
